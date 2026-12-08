@@ -31,6 +31,13 @@ def ts_yc(d):
     rows = json.loads(r["result"]["content"][0]["text"])
     return {round(float(x["curve_term"]),4): float(x["yield"]) for x in rows}
 
+def is_trade_date(d):
+    """判断是否交易日"""
+    end = dt.date.fromisoformat(d).strftime("%Y%m%d")
+    r = ts_call("trade_cal", {"exchange":"SSE", "start_date":end, "end_date":end, "is_open":"1"})
+    rows = json.loads(r["result"]["content"][0]["text"])
+    return any(x["cal_date"] == end for x in rows)
+
 def prev_trade_date(d):
     """前一交易日"""
     start = (dt.date.fromisoformat(d) - dt.timedelta(days=15)).strftime("%Y%m%d")
@@ -45,6 +52,15 @@ def prev_trade_date(d):
     p = prev[-1]
     return f"{p[:4]}-{p[4:6]}-{p[6:]}"
 
+def resolve_trade_date(d):
+    """非交易日自动回退到最近一个交易日"""
+    cur = dt.date.fromisoformat(d)
+    for _ in range(15):
+        if is_trade_date(cur.strftime("%Y-%m-%d")):
+            return cur.strftime("%Y-%m-%d")
+        cur -= dt.timedelta(days=1)
+    return d
+
 def cm_curve(symbol, d):
     df = ak.bond_china_close_return(symbol=symbol, period="1",
         start_date=d.replace("-",""), end_date=d.replace("-",""))
@@ -54,7 +70,10 @@ def pick(curve, terms):
     return {str(int(t))+"Y": curve.get(round(float(t),4)) for t in terms}
 
 def main():
-    today = sys.argv[1] if len(sys.argv) > 1 else dt.date.today().strftime("%Y-%m-%d")
+    raw = sys.argv[1] if len(sys.argv) > 1 else dt.date.today().strftime("%Y-%m-%d")
+    today = resolve_trade_date(raw)
+    if today != raw:
+        print(f"[fetch] {raw} 非交易日，回退到 {today}")
     prev = prev_trade_date(today)
     print(f"[fetch] {today}  前一交易日 {prev}")
 
