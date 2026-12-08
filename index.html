@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>纯债市场日报 · 2026-12-08</title>
+<style>
+:root{
+  --red:#e6403c; --red-bg:#fdecea;
+  --green:#1a9a5a; --green-bg:#e8f6ee;
+  --gray:#9aa0a6; --line:#e8eaed; --ink:#1f2329; --sub:#5f6368;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Segoe UI",sans-serif;
+  background:#f5f6f8;color:var(--ink);line-height:1.6;padding:24px 16px;}
+.wrap{max-width:960px;margin:0 auto;}
+h1{font-size:24px;font-weight:700;}
+.sub{color:var(--sub);font-size:13px;margin-top:4px;}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:20px;margin-top:16px;box-shadow:0 1px 2px rgba(0,0,0,.03);}
+.card h2{font-size:16px;font-weight:600;margin-bottom:6px;}
+.card .desc{font-size:12px;color:var(--sub);margin-bottom:14px;}
+/* 指标卡 */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:16px;}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px;}
+.kpi .label{font-size:12px;color:var(--sub);}
+.kpi .val{font-size:22px;font-weight:700;margin-top:2px;}
+.kpi .chg{font-size:12px;margin-top:2px;}
+.up{color:var(--red);}
+.down{color:var(--green);}
+.flat{color:var(--gray);}
+/* 热力矩阵 */
+table.heat{width:100%;border-collapse:separate;border-spacing:4px;font-variant-numeric:tabular-nums;}
+table.heat th{font-size:12px;color:var(--sub);font-weight:500;padding:4px 6px;text-align:center;}
+table.heat th.rowhead{text-align:left;color:var(--ink);font-weight:600;}
+table.heat td{text-align:center;border-radius:8px;padding:12px 4px;font-size:14px;font-weight:600;min-width:54px;}
+table.heat td .lv{display:block;font-size:11px;font-weight:400;color:var(--sub);margin-top:3px;}
+table.heat td.na{background:#f0f1f2;color:#b0b4b8;font-weight:400;}
+/* 图容器 */
+.chart{width:100%;height:300px;}
+.chart.tall{height:330px;}
+/* 总结 */
+.summary p{margin-bottom:12px;font-size:14px;}
+.summary .quote{border-left:3px solid #d4d8dd;padding-left:12px;color:#3c4043;background:#fafbfc;border-radius:0 8px 8px 0;padding:12px 14px;}
+.summary .mine{background:#fff8f0;border-left:3px solid #f0b56c;padding:12px 14px;border-radius:0 8px 8px 0;}
+.tag{display:inline-block;font-size:11px;padding:2px 8px;border-radius:20px;margin-right:6px;background:#eef1f4;color:#5f6368;}
+.foot{font-size:12px;color:var(--sub);margin-top:16px;line-height:1.8;}
+.foot b{color:var(--ink);}
+h3.sec{font-size:13px;color:var(--sub);font-weight:600;margin:6px 0 8px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <h1>纯债市场日报</h1>
+  <div class="sub">2026-12-08（周二） · 前一交易日 2026-12-07 · 数据截至收盘</div>
+
+  <!-- 关键指标 -->
+  <div class="kpis">
+    <div class="kpi"><div class="label">10Y 国债</div><div class="val">1.5461%</div><div class="chg down">-0.23 bp</div></div>
+    <div class="kpi"><div class="label">30Y 国债</div><div class="val">2.0214%</div><div class="chg up">+0.29 bp</div></div>
+    <div class="kpi"><div class="label">DR001（定盘）</div><div class="val">1.26%</div><div class="chg flat">0.00 bp</div></div>
+    <div class="kpi"><div class="label">R001（定盘）</div><div class="val">1.27%</div><div class="chg flat">0.00 bp</div></div>
+    <div class="kpi"><div class="label">1Y 同业存单(AAA)</div><div class="val">1.3805%</div><div class="chg down">-0.20 bp</div></div>
+  </div>
+
+  <!-- 图1：收益率变动 -->
+  <div class="card">
+    <h2>图1 · 各期限收益率变动（bp，较前日）</h2>
+    <div class="desc">红=收益率上行（债跌）　绿=收益率下行（债涨）　"—"=该品种无此期限</div>
+    <div id="heatbox"></div>
+  </div>
+
+  <!-- 图2：资金利率 -->
+  <div class="card">
+    <h2>图2 · 资金利率走势（近15个交易日）</h2>
+    <div class="desc">DR001 / R001（中国货币网回购定盘利率口径）· 1Y 同业存单(AAA)收益率</div>
+    <div id="fundChart" class="chart tall"></div>
+  </div>
+
+  <!-- 图3：30Y国债 -->
+  <div class="card">
+    <h2>图3 · 30Y 国债收益率近期走势（中债曲线）</h2>
+    <div class="desc">显示近期 30Y 国债快速下行后的技术性回调</div>
+    <div id="y30Chart" class="chart"></div>
+  </div>
+
+  <!-- 总结 -->
+  <div class="card summary">
+    <h2>当日总结</h2>
+    <h3 class="sec">你的总结</h3>
+    <p class="quote">12月8日，债券收益率全天先下后上：早盘一度下行约 1bp，随后在赎回压力下逐步走高，全天收益率为上行方向。调整主因是资管产品集中赎回带来的抛压。利多方面主要有两点：一是进出口数据表现较好，但边际影响有限；二是近期收益率下行过快，30 年期国债已从 2.0% 上方快速下探至 1.97% 附近，出现一定技术性回调亦属正常。</p>
+    <h3 class="sec">三句话速览（AI 辅助，可自行改写）</h3>
+    <p class="mine">① 12月8日债市先下后上，早盘收益率一度下行约 1bp，随后在赎回抛压下震荡走高，收盘呈「短端下、长端上」分化——短端（1Y国债 -0.1bp、1Y国开 -1.0bp、1Y中票 -1.6~2.6bp）走低，超长端（30Y/50Y国债 +0.3bp）与信用长端（10Y中票 +1.2~3.2bp）上行。② 调整主因是资管产品集中赎回引发的抛压，而非基本面走弱。③ 利多偏弱：进出口数据虽好但边际影响有限，叠加前期 30Y 国债快速下行至 2.02%（活跃券一度下探 1.97%），长端技术性回调属正常。</p>
+  </div>
+
+  <div class="foot">
+    <b>数据口径说明：</b><br>
+    · 国债曲线：中债国债收益率曲线（到期收益率，tushare）；国开 / 中票AAA / 中票AA+ / 存单：中国货币网收益率曲线。<br>
+    · DR001 / R001：中国货币网回购定盘利率（银银间 FDR001≈DR001、全市场 FR001≈R001，定盘口径，与加权价基本一致）。<br>
+    · 涨跌均为收盘对前一交易日的 bp 变动；50Y 仅国债存在，国开最长 30Y、中票曲线至 15Y。
+  </div>
+
+</div>
+
+<script src="echarts.min.js"></script>
+<script>
+// ============ 数据 ============
+const TERMS = ['1Y','3Y','5Y','10Y','30Y','50Y'];
+const CURVES = [
+  {name:'国债',   data:{'1Y':{chg:-0.13,lv:1.1488},'3Y':{chg:-0.17,lv:1.1771},'5Y':{chg:-0.47,lv:1.2973},'10Y':{chg:-0.23,lv:1.5461},'30Y':{chg:0.29,lv:2.0214},'50Y':{chg:0.28,lv:2.0907}}},
+  {name:'国开',   data:{'1Y':{chg:-1.03,lv:1.2968},'3Y':{chg:0.31,lv:1.3857},'5Y':{chg:0.48,lv:1.4326},'10Y':{chg:-0.11,lv:1.6670},'30Y':{chg:-0.94,lv:2.1269},'50Y':{chg:null,lv:null}}},
+  {name:'中票AAA', data:{'1Y':{chg:-1.59,lv:1.4362},'3Y':{chg:-0.26,lv:1.6046},'5Y':{chg:0.03,lv:1.6958},'10Y':{chg:1.23,lv:1.9482},'30Y':{chg:null,lv:null},'50Y':{chg:null,lv:null}}},
+  {name:'中票AA+', data:{'1Y':{chg:-2.59,lv:1.5162},'3Y':{chg:-0.26,lv:1.7646},'5Y':{chg:-1.97,lv:1.9058},'10Y':{chg:3.23,lv:2.2882},'30Y':{chg:null,lv:null},'50Y':{chg:null,lv:null}}},
+];
+
+function cellStyle(v){
+  if(v==null) return 'background:#f0f1f2;color:#b0b4b8;font-weight:400;';
+  const max=3.5, t=Math.min(Math.abs(v)/max,1);
+  if(v>0)  return `background:rgba(230,64,60,${(0.08+0.7*t).toFixed(3)});color:${t>0.55?'#fff':'#8a1f1b'};`;
+  if(v<0)  return `background:rgba(26,154,90,${(0.08+0.7*t).toFixed(3)});color:${t>0.55?'#fff':'#0c5c38'};`;
+  return 'background:#fafafa;color:#666;';
+}
+function fmtChg(v){return v==null?'—':(v>0?'+':'')+v.toFixed(2);}
+
+(function renderHeat(){
+  let html='<table class="heat"><thead><tr><th class="rowhead">品种\\期限</th>';
+  TERMS.forEach(t=>html+=`<th>${t}</th>`);
+  html+='</tr></thead><tbody>';
+  CURVES.forEach(c=>{
+    html+=`<tr><th class="rowhead">${c.name}</th>`;
+    TERMS.forEach(t=>{
+      const d=c.data[t];
+      if(!d || d.chg==null){
+        html+=`<td class="na">—</td>`;
+      }else{
+        html+=`<td style="${cellStyle(d.chg)}">${fmtChg(d.chg)}<span class="lv">${d.lv.toFixed(4)}%</span></td>`;
+      }
+    });
+    html+='</tr>';
+  });
+  html+='</tbody></table>';
+  document.getElementById('heatbox').innerHTML=html;
+})();
+
+// ============ 图2 资金利率 ============
+const fundDates=['2026-11-18','2026-11-19','2026-11-20','2026-11-23','2026-11-24','2026-11-25','2026-11-26','2026-11-27','2026-11-30','2026-12-01','2026-12-02','2026-12-03','2026-12-04','2026-12-07','2026-12-08'];
+const R001=[1.39,1.36,1.37,1.39,1.40,1.40,1.41,1.40,1.39,1.37,1.29,1.28,1.27,1.27,1.27];
+const DR001=[1.29,1.26,1.26,1.26,1.27,1.2611,1.27,1.28,1.29,1.29,1.27,1.26,1.25,1.26,1.26];
+const cdDates=['2026-11-23','2026-11-24','2026-11-25','2026-11-26','2026-11-27','2026-11-30','2026-12-01','2026-12-02','2026-12-03','2026-12-04','2026-12-07','2026-12-08'];
+const CD1Y=[1.4211,1.4226,1.4229,1.4279,1.4325,1.4023,1.3975,1.3853,1.385,1.39,1.3825,1.3805];
+
+const fundChart=echarts.init(document.getElementById('fundChart'));
+fundChart.setOption({
+  tooltip:{trigger:'axis',valueFormatter:v=>v==null?'—':v+'%'},
+  legend:{data:['R001','DR001','1Y存单(AAA)'],top:0},
+  grid:{left:40,right:20,top:36,bottom:30},
+  xAxis:{type:'category',data:fundDates,axisLabel:{fontSize:10}},
+  yAxis:{type:'value',scale:true,axisLabel:{formatter:'{value}%'}},
+  series:[
+    {name:'R001',type:'line',data:R001,smooth:true,symbolSize:5,lineStyle:{width:2},color:'#e6403c'},
+    {name:'DR001',type:'line',data:DR001,smooth:true,symbolSize:5,lineStyle:{width:2},color:'#1a9a5a'},
+    {name:'1Y存单(AAA)',type:'line',data:cdDates.map((d,i)=>{const k=fundDates.indexOf(d);return {value:[k,CD1Y[i]]};}),smooth:true,symbolSize:5,lineStyle:{width:2,type:'dashed'},color:'#f0a03c'},
+  ]
+});
+
+// ============ 图3 30Y国债 ============
+const y30Dates=['2026-11-25','2026-11-26','2026-11-27','2026-11-30','2026-12-01','2026-12-02','2026-12-03','2026-12-04','2026-12-07','2026-12-08'];
+const y30=[2.061,2.0662,2.0732,2.0706,2.0471,2.0383,2.0411,2.0443,2.0185,2.0214];
+const y30Chart=echarts.init(document.getElementById('y30Chart'));
+y30Chart.setOption({
+  tooltip:{trigger:'axis',valueFormatter:v=>v+'%'},
+  grid:{left:40,right:20,top:30,bottom:30},
+  xAxis:{type:'category',data:y30Dates,axisLabel:{fontSize:10}},
+  yAxis:{type:'value',scale:true,axisLabel:{formatter:'{value}%'}},
+  series:[{name:'30Y国债',type:'line',data:y30,smooth:true,symbolSize:6,
+    lineStyle:{width:2.5,color:'#e6403c'},itemStyle:{color:'#e6403c'},
+    areaStyle:{color:'rgba(230,64,60,0.08)'},
+    markPoint:{data:[{coord:['2026-12-08',2.0214],value:'2.0214',name:'12-08'}],label:{fontSize:10}}}
+  ]
+});
+
+window.addEventListener('resize',()=>{fundChart.resize();y30Chart.resize();});
+</script>
+</body>
+</html>
