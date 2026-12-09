@@ -31,6 +31,18 @@ def main():
         if v is None: return "—"
         return ("+" if v > 0 else "") + f"{v:.2f}bp"
 
+    # 股市一句话
+    stock_line = ""
+    st = d.get("stock", {})
+    if st and st.get("上证指数"):
+        parts = []
+        for n in ["上证指数", "深证成指", "创业板指", "科创50", "北证50"]:
+            s = st.get(n)
+            if s:
+                p = s["pct"]
+                parts.append(f"{n}{'+' if p>0 else ''}{p}%")
+        stock_line = "，".join(parts)
+
     lines = [
         f"📊 纯债市场日报 · {m['date']}",
         "",
@@ -43,9 +55,10 @@ def main():
         "【资金面】",
         f"DR001 {repo['DR001']['today']}%　R001 {repo['R001']['today']}%",
         f"1Y存单(AAA) {cd['today']}% ({chg(cd['chg_bp'])})",
-        "",
-        f"🔗 完整图表：{URL}?date={m['date']}",
     ]
+    if stock_line:
+        lines += ["", f"【股市】{stock_line}"]
+    lines += ["", f"🔗 完整图表：{URL}?date={m['date']}"]
     text = "\n".join(lines)
     out = lark_send(text)
     print(out)

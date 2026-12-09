@@ -144,11 +144,11 @@ def main():
     trend["CD1Y_dates"] = cd_dates; trend["CD1Y"] = cd_trend
     result["trend"] = trend
 
-    # 30Y国债近10交易日
+    # 30Y国债近30交易日走势（数据尽量全）
     y30_dates, y30 = [], []
-    cal = ts_call("trade_cal", {"exchange":"SSE","start_date":(dt.date.fromisoformat(today)-dt.timedelta(days=20)).strftime("%Y%m%d"),"end_date":today.replace("-",""),"is_open":"1"})
+    cal = ts_call("trade_cal", {"exchange":"SSE","start_date":(dt.date.fromisoformat(today)-dt.timedelta(days=65)).strftime("%Y%m%d"),"end_date":today.replace("-",""),"is_open":"1"})
     cal_dates = sorted(set(x["cal_date"] for x in json.loads(cal["result"]["content"][0]["text"])))
-    for cd_ in cal_dates[-10:]:
+    for cd_ in cal_dates[-30:]:
         dd = f"{cd_[:4]}-{cd_[4:6]}-{cd_[6:]}"
         try:
             v = ts_yc(dd).get(30.0)
@@ -157,6 +157,21 @@ def main():
         except Exception:
             pass
     result["trend30Y"] = {"dates": y30_dates, "yield": y30}
+
+    # 5. 股市表现（上证/深成/创业板/科创50/北证50）
+    stock = {}
+    try:
+        sr = ts_call("index_daily", {"trade_date": today.replace("-","")})
+        srows = json.loads(sr["result"]["content"][0]["text"])
+        smap = {"000001.SH":"上证指数","399001.SZ":"深证成指","399006.SZ":"创业板指","000688.SH":"科创50","000300.SH":"沪深300","899050.BJ":"北证50"}
+        for x in srows:
+            c = x.get("ts_code")
+            if c in smap:
+                stock[smap[c]] = {"close": round(float(x["close"]),2),
+                                  "pct": round(float(x["pct_chg"]),2)}
+    except Exception as e:
+        stock = {"_err": str(e)}
+    result["stock"] = stock
 
     # summary 占位
     result["summary"] = {"user": "", "ai": ""}
@@ -170,6 +185,8 @@ def main():
     print("  国债10Y:", result["国债"]["10Y"])
     print("  国开10Y:", result["国开"]["10Y"])
     print("  DR001:", result["repo"]["DR001"], " R001:", result["repo"]["R001"], " CD1Y:", result["cd1y"])
+    print("  股市:", json.dumps(result["stock"], ensure_ascii=False))
+    print("  30Y走势点数:", len(y30_dates))
 
 if __name__ == "__main__":
     main()
