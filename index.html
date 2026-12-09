@@ -163,9 +163,9 @@ function render(data){
   const sum=data.summary||{};
   html+=`<div class="card summary"><h2>当日总结</h2>`;
   html+=`<h3 class="sec">你的总结</h3>`;
-  html+= sum.user ? `<p class="quote">${esc(sum.user)}</p>` : `<p class="empty">（今日总结待填）</p>`;
+  html+= sum.user ? `<p class="quote">${esc(sum.user).replace(/\n/g,'<br>')}</p>` : `<p class="empty">（今日总结待填）</p>`;
   html+=`<h3 class="sec">三句话速览（AI 辅助）</h3>`;
-  html+= sum.ai ? `<p class="mine">${esc(sum.ai)}</p>` : `<p class="empty">（暂缺）</p>`;
+  html+= sum.ai ? `<p class="mine">${esc(sum.ai).replace(/\n/g,'<br>')}</p>` : `<p class="empty">（暂缺）</p>`;
   html+=`</div>`;
 
   $('#main').innerHTML=html;
