@@ -71,6 +71,7 @@ h3.sec{font-size:13px;color:var(--sub);font-weight:600;margin:6px 0 8px;}
     · 国债曲线：中债国债收益率曲线（到期收益率，tushare）；国开 / 中票AAA / 中票AA+ / 存单：中国货币网收益率曲线。<br>
     · 国开 / 中票仅展示至 10Y：超长端（30Y/50Y）国开、中票无活跃券（国开 30Y 仅存量老券零星成交），故不纳入；30Y/50Y 仅国债（超长期特别国债）为活跃品种。<br>
     · DR001 / R001：中国货币网回购定盘利率（银银间 FDR001≈DR001、全市场 FR001≈R001，定盘口径）。<br>
+    · 图4 30Y 活跃券：26超长特别国债06（2600006.IB / 019850.SH），收益率 OHLC：12-01~12-10 来自 Wind（到期收益率口径），12-11 起为同花顺交易所净价反算的到期收益率 OHLC；该券为新券，收益率通常低于中债 30Y 曲线。<br>
     · 涨跌均为收盘对前一交易日的 bp 变动。
   </div>
 
@@ -79,7 +80,7 @@ h3.sec{font-size:13px;color:var(--sub);font-weight:600;margin:6px 0 8px;}
 <script src="echarts.min.js"></script>
 <script>
 const $=s=>document.querySelector(s);
-let fundChart=null, y30Chart=null, dates=[];
+let fundChart=null, y30Chart=null, b30Chart=null, dates=[];
 
 const TERMS=['1Y','3Y','5Y','10Y','30Y','50Y'];
 const CURVE_ORDER=['国债','国开','中票AAA','中票AA+'];
@@ -160,6 +161,21 @@ function render(data){
     <div class="desc">显示近 30 个交易日的 30Y 国债收益率走势</div>
     <div id="y30Chart" class="chart"></div></div>`;
 
+  // 图4 · 30Y 活跃券（26特国06）日K（收益率优先，净价兜底）
+  const b30=data.bond30Y;
+  if(b30 && b30.series && b30.series.length){
+    const isY = b30.unit!=='price';
+    const t=b30.today||b30.series[b30.series.length-1];
+    const chgTxt = b30.chg==null?'':(b30.chg>0?'+':'')+b30.chg+(isY?'bp':'');
+    const unitTxt = isY ? '收益率(%) 日K · 红K=收益率下行(债涨) 绿K=收益率上行(债跌)' : '净价(元) 日K · 红K=净价上涨 绿K=净价下跌';
+    const src = isY ? ('数据源 ' + (b30.source || 'Wind')) : '数据源 akshare(交易所净价)';
+    const closeTxt = isY ? t.close+'%' : t.close;
+    html+=`<div class="card"><h2>图4 · 30Y 活跃券走势（${b30.name} · ${b30.code}）</h2>
+      <div class="desc">${unitTxt} · ${src}
+        <span style="margin-left:10px;">收 ${closeTxt}　较前日 ${chgTxt}</span></div>
+      <div id="b30Chart" class="chart"></div></div>`;
+  }
+
   const sum=data.summary||{};
   html+=`<div class="card summary"><h2>当日总结</h2>`;
   html+=`<h3 class="sec">你的总结</h3>`;
@@ -207,6 +223,43 @@ function render(data){
         ]}
     }]
   });
+
+  // 图4 · 30Y 活跃券日K（收益率优先，净价兜底）
+  if(b30 && b30.series && b30.series.length){
+    const isY = b30.unit!=='price';
+    b30Chart=echarts.init(document.getElementById('b30Chart'));
+    const cats=b30.series.map(s=>s.date.slice(5));
+    const candles=b30.series.map(s=>[s.open,s.close,s.low,s.high]);
+    const closes=b30.series.map(s=>s.close);
+    // 收益率：收<开=下行=债涨(红)、收>开=上行=债跌(绿)；净价：反之
+    const upColor = isY ? '#e6403c' : '#e6403c';   // 债涨/价涨 = 红
+    const dnColor = isY ? '#1a9a5a' : '#1a9a5a';   // 债跌/价跌 = 绿
+    // ECharts candlestick: color=收>开, color0=收<开
+    const color  = isY ? dnColor : upColor;   // 收>开(收益率上行/价涨)
+    const color0 = isY ? upColor : dnColor;   // 收<开(收益率下行/价跌)
+    const unit = isY ? '%' : '';
+    const axisFmt = isY ? '{value}%' : '{value}';
+    b30Chart.setOption({
+      tooltip:{trigger:'axis',axisPointer:{type:'cross'},
+        formatter:function(ps){
+          if(!ps||!ps.length)return'';
+          const i=ps[0].dataIndex,s=b30.series[i];
+          const pv=i>0?b30.series[i-1].close:null;
+          const d= pv==null?'':((s.close-pv)>0?'+':'')+((s.close-pv)*(isY?100:1)).toFixed(isY?1:3)+(isY?'bp':'');
+          return `${s.date}<br/>开 ${s.open}${unit} · 高 ${s.high}${unit} · 低 ${s.low}${unit} · 收 <b>${s.close}${unit}</b><br/>较前日 ${d}`;
+        }},
+      legend:{data:[isY?'收盘收益率':'收盘净价'],top:0},
+      grid:{left:44,right:20,top:36,bottom:30},
+      xAxis:{type:'category',data:cats,axisLabel:{fontSize:10}},
+      yAxis:{type:'value',scale:true,axisLabel:{formatter:axisFmt}},
+      series:[
+        {name:isY?'收益率':'净价',type:'candlestick',data:candles,barWidth:'55%',
+          itemStyle:{color:color,color0:color0,borderColor:color,borderColor0:color0}},
+        {name:isY?'收盘收益率':'收盘净价',type:'line',data:closes,smooth:true,symbolSize:5,
+          lineStyle:{width:2,color:'#5a7fbf'},itemStyle:{color:'#5a7fbf'}}
+      ]
+    });
+  }
 }
 
 function weekday(d){
@@ -249,7 +302,7 @@ async function load(date){
   load(cur);
 })();
 
-window.addEventListener('resize',()=>{if(fundChart)fundChart.resize();if(y30Chart)y30Chart.resize();});
+window.addEventListener('resize',()=>{if(fundChart)fundChart.resize();if(y30Chart)y30Chart.resize();if(b30Chart)b30Chart.resize();});
 </script>
 </body>
 </html>
