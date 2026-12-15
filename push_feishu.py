@@ -43,6 +43,18 @@ def main():
                 parts.append(f"{n}{'+' if p>0 else ''}{p}%")
         stock_line = "，".join(parts)
 
+    # 30Y 活跃券（26特国06）——收益率优先，净价兜底
+    b30 = d.get("bond30Y", {})
+    b30_line = ""
+    if b30.get("today"):
+        bt = b30["today"]
+        if b30.get("unit") == "price":
+            b30_line = f"30Y活跃券 {b30.get('name','')} 净价 {bt['close']} 元"
+        else:
+            bc = b30.get("chg")
+            bc_txt = "—" if bc is None else (("+" if bc > 0 else "") + f"{bc}bp")
+            b30_line = f"30Y活跃券 {b30.get('name','')} 收 {bt['close']}% ({bc_txt})"
+
     lines = [
         f"📊 纯债市场日报 · {m['date']}",
         "",
@@ -51,6 +63,10 @@ def main():
         f"30Y国债 {f(g['30Y']['today'])}% ({chg(g['30Y']['chg_bp'])})",
         f"50Y国债 {f(g['50Y']['today'])}% ({chg(g['50Y']['chg_bp'])})",
         f"10Y国开 {f(d['国开']['10Y']['today'])}% ({chg(d['国开']['10Y']['chg_bp'])})",
+    ]
+    if b30_line:
+        lines.append(b30_line)
+    lines += [
         "",
         "【资金面】",
         f"DR001 {repo['DR001']['today']}%　R001 {repo['R001']['today']}%",
