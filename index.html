@@ -162,16 +162,25 @@ function render(data){
     <div class="desc">显示近 30 个交易日的 30Y 国债收益率走势</div>
     <div id="y30Chart" class="chart"></div></div>`;
 
-  // 图4 · 30Y 活跃券（26特国06）日内 5 分钟 K 线
+  // 图4 · 30Y 活跃券（26特国06）：优先日内 5 分钟 K 线，否则日频收益率 OHLC
   const b30=data.bond30Y;
-  if(b30 && b30.bars && b30.bars.length){
-    const t=b30.today||b30.bars[b30.bars.length-1];
+  const hasBars = b30 && b30.bars && b30.bars.length;
+  const hasSeries = b30 && b30.series && b30.series.length;
+  if(hasBars || hasSeries){
+    const t = hasBars ? (b30.today||b30.bars[b30.bars.length-1]) : (b30.today||b30.series[b30.series.length-1]);
     const chgTxt = b30.chg==null?'':(b30.chg>0?'+':'')+b30.chg+'bp';
-    const src = '数据源 ' + (b30.source || '新浪财经');
-    html+=`<div class="card"><h2>图4 · 30Y 活跃券日内走势（${b30.name} · ${b30.code}）</h2>
-      <div class="desc">${b30.date} 日内 5 分钟 K 线（连续竞价 09:30–15:00）· 收益率(%) · 红K=收益率下行(债涨) 绿K=收益率上行(债跌) · ${src}
-        <span style="margin-left:10px;">开 ${t.open.toFixed(4)}%　高 ${t.high.toFixed(4)}%　低 ${t.low.toFixed(4)}%　收 <b>${t.close.toFixed(4)}%</b>　较前收 ${chgTxt}</span></div>
-      <div id="b30Chart" class="chart tall"></div></div>`;
+    const src = '数据源 ' + (b30.source || 'Wind');
+    if(hasBars){
+      html+=`<div class="card"><h2>图4 · 30Y 活跃券日内走势（${b30.name} · ${b30.code}）</h2>
+        <div class="desc">${b30.date} 日内 5 分钟 K 线（连续竞价 09:30–15:00）· 收益率(%) · 红K=收益率下行(债涨) 绿K=收益率上行(债跌) · ${src}
+          <span style="margin-left:10px;">开 ${t.open.toFixed(4)}%　高 ${t.high.toFixed(4)}%　低 ${t.low.toFixed(4)}%　收 <b>${t.close.toFixed(4)}%</b>　较前收 ${chgTxt}</span></div>
+        <div id="b30Chart" class="chart tall"></div></div>`;
+    } else {
+      html+=`<div class="card"><h2>图4 · 30Y 活跃券收益率走势（${b30.name} · ${b30.code}）</h2>
+        <div class="desc">近 ${b30.series.length} 个交易日到期收益率(%) 日K OHLC · 红K=收益率下行(债涨) 绿K=收益率上行(债跌) · ${src}
+          <span style="margin-left:10px;">开 ${t.open.toFixed(4)}%　高 ${t.high.toFixed(4)}%　低 ${t.low.toFixed(4)}%　收 <b>${t.close.toFixed(4)}%</b>　较前收 ${chgTxt}</span></div>
+        <div id="b30Chart" class="chart tall"></div></div>`;
+    }
   }
 
   const sum=data.summary||{};
@@ -266,6 +275,34 @@ function render(data){
             label:{formatter:'前收 '+prevC.toFixed(4)+'%',fontSize:10,color:'#5f6368',position:'insideEndTop'},
             data:[{yAxis:prevC}]}},
         {name:'成交额',type:'bar',xAxisIndex:1,yAxisIndex:1,data:vols.map((v,i)=>({value:v,itemStyle:{color:bars[i].c<bars[i].o?RED:GREEN}}))}
+      ]
+    });
+  } else if(b30 && b30.series && b30.series.length){
+    // 图4 降级 · 30Y 活跃券【日频到期收益率 OHLC】：红K=收益率下行(债涨)、绿K=收益率上行(债跌)
+    b30Chart=echarts.init(document.getElementById('b30Chart'));
+    const bars=b30.series;
+    const cats=bars.map(x=>x.date);
+    const candles=bars.map(x=>[x.open,x.close,x.low,x.high]);
+    const RED='#e6403c', GREEN='#1a9a5a';
+    const color = GREEN;   // 收益率上行(债跌) -> 绿
+    const color0 = RED;    // 收益率下行(债涨) -> 红
+    b30Chart.setOption({
+      tooltip:{trigger:'axis',axisPointer:{type:'cross'},
+        formatter:function(ps){
+          if(!ps||!ps.length)return'';
+          const i=ps[0].dataIndex,s=bars[i];
+          const pv=i>0?bars[i-1].close:s.close;
+          const dchg=(s.close-pv)*100;
+          return '<b>'+s.date+'</b><br/>收益率 开 '+s.open.toFixed(4)+'% · 高 '+s.high.toFixed(4)+'% · 低 '+s.low.toFixed(4)+'% · 收 <b>'+s.close.toFixed(4)+'%</b>'
+            +'<br/>较前日 '+(dchg>0?'+':'')+dchg.toFixed(1)+'bp';
+        }},
+      legend:{data:['收益率'],top:0},
+      grid:{left:48,right:20,top:34,bottom:30},
+      xAxis:{type:'category',data:cats,axisLabel:{fontSize:10}},
+      yAxis:{type:'value',scale:true,axisLabel:{formatter:'{value}%',fontSize:10},splitLine:{lineStyle:{color:'#f0f1f2'}}},
+      series:[
+        {name:'收益率',type:'candlestick',data:candles,barWidth:'62%',
+          itemStyle:{color:color,color0:color0,borderColor:color,borderColor0:color0}}
       ]
     });
   }
