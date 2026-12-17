@@ -21,9 +21,16 @@ TS_AUTH = "Bearer Va5P5wfN4dQWdpWE"
 
 def ts_call(tool, params):
     body = json.dumps({"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":tool,"arguments":params}})
-    req = urllib.request.Request(TS_URL, data=body.encode('utf-8'),
-        headers={"Authorization":TS_AUTH,"Content-Type":"application/json","Accept":"application/json, text/event-stream"})
-    return json.loads(urllib.request.urlopen(req, timeout=40).read().decode('utf-8'))
+    last = None
+    for attempt in range(5):
+        try:
+            req = urllib.request.Request(TS_URL, data=body.encode('utf-8'),
+                headers={"Authorization":TS_AUTH,"Content-Type":"application/json","Accept":"application/json, text/event-stream"})
+            return json.loads(urllib.request.urlopen(req, timeout=40).read().decode('utf-8'))
+        except Exception as e:
+            last = e
+            time.sleep(1.5 * (attempt + 1))
+    raise last
 
 def ts_yc(d):
     """中债国债收益率曲线(到期) 某日 -> {期限:收益率}"""
